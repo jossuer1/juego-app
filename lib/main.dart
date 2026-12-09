@@ -20,7 +20,7 @@ class GravityApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(colorSchemeSeed: Colors.indigo),
+        theme: ThemeData(colorSchemeSeed: const Color(0xff31743b)),
         home: const MainMenu(),
       );
 }
@@ -88,20 +88,105 @@ class _MainMenuState extends State<MainMenu> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Gravity Ball')),
-        body: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              FilledButton(
-                onPressed: () => play(Challenge.roll),
-                child: const Text('Jugar'),
+        backgroundColor: const Color(0xff143927),
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(
+              'assets/menu_meadow.png',
+              fit: BoxFit.cover,
+              excludeFromSemantics: true,
+            ),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0xdc102f21),
+                    Color(0x50102f21),
+                    Color(0x00102f21)
+                  ],
+                  stops: [0, .52, 1],
+                ),
               ),
-              TextButton(onPressed: selectLevel, child: const Text('Niveles')),
-              TextButton(
-                  onPressed: configure, child: const Text('Configuración')),
-            ],
-          ),
+            ),
+            SafeArea(
+              child: LayoutBuilder(
+                builder: (context, constraints) => SingleChildScrollView(
+                  padding: EdgeInsets.fromLTRB(
+                    24,
+                    (constraints.maxHeight * .07).clamp(20.0, 64.0).toDouble(),
+                    24,
+                    24,
+                  ),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 360),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            'Gravity Ball',
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context)
+                                .textTheme
+                                .displayMedium
+                                ?.copyWith(
+                              color: const Color(0xfffff6db),
+                              fontWeight: FontWeight.w900,
+                              shadows: const [
+                                Shadow(
+                                    color: Color(0x990d261b),
+                                    offset: Offset(0, 4),
+                                    blurRadius: 8),
+                              ],
+                            ),
+                          ),
+                          SizedBox(
+                              height: (constraints.maxHeight * .10)
+                                  .clamp(24.0, 84.0)
+                                  .toDouble()),
+                          FilledButton.icon(
+                            onPressed: () => play(Challenge.roll),
+                            icon:
+                                const Icon(Icons.play_arrow_rounded, size: 30),
+                            label: const Text('Jugar'),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: const Color(0xffd9f48c),
+                              foregroundColor: const Color(0xff193821),
+                              minimumSize: const Size.fromHeight(72),
+                              textStyle: const TextStyle(
+                                  fontSize: 25, fontWeight: FontWeight.w800),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          _menuButton(
+                              Icons.map_outlined, 'Niveles', selectLevel),
+                          const SizedBox(height: 12),
+                          _menuButton(Icons.settings_outlined, 'Configuración',
+                              configure),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+
+  Widget _menuButton(IconData icon, String label, VoidCallback onPressed) =>
+      FilledButton.icon(
+        onPressed: onPressed,
+        icon: Icon(icon),
+        label: Text(label),
+        style: FilledButton.styleFrom(
+          backgroundColor: const Color(0xf2fff9e8),
+          foregroundColor: const Color(0xff21462d),
+          minimumSize: const Size.fromHeight(62),
+          textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
         ),
       );
 }
@@ -294,28 +379,43 @@ class GamePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawColor(const Color(0xffeef2ff), BlendMode.src);
+    final viewport = Offset.zero & size;
+    canvas.drawRect(
+      viewport,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xffa9deda), Color(0xffeef5ce)],
+        ).createShader(viewport),
+    );
+    final hills = Path()
+      ..moveTo(0, size.height * .72)
+      ..quadraticBezierTo(size.width * .22, size.height * .51, size.width * .49,
+          size.height * .70)
+      ..quadraticBezierTo(
+          size.width * .74, size.height * .43, size.width, size.height * .66)
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(hills, Paint()..color = const Color(0xff9cc779));
     canvas.save();
     canvas.translate(-game.cameraX, 0);
-    final terrain = Paint()..color = Colors.indigo;
-    for (final surface in game.ground) {
+    final terrain = Paint()..color = const Color(0xff645038);
+    final grass = Paint()..color = const Color(0xff377a37);
+    for (final surface in [...game.ground, ...game.platforms]) {
       canvas.drawRect(surface, terrain);
-      for (var x = surface.left + 24; x < surface.right; x += 48) {
-        canvas.drawRect(
-          Rect.fromLTWH(x, surface.top + 8, 2, 8),
-          Paint()..color = Colors.indigo.shade200,
-        );
-      }
-    }
-    for (final surface in game.platforms) {
-      canvas.drawRect(surface, terrain);
+      canvas.drawRect(
+          Rect.fromLTWH(surface.left, surface.top, surface.width, 6), grass);
     }
     for (final obstacle in game.obstacles) {
       canvas.drawRect(obstacle, Paint()..color = Colors.redAccent);
     }
     if (game.collected < 3) {
-      canvas.drawCircle(
-          game.target, game.targetRadius, Paint()..color = Colors.green);
+      canvas.drawCircle(game.target, game.targetRadius,
+          Paint()..color = const Color(0xff236244));
+      canvas.drawCircle(game.target, game.targetRadius - 2,
+          Paint()..color = const Color(0xffdcf87c));
     }
     final finish = Paint()
       ..color = game.collected == 3 ? Colors.green : Colors.blueGrey
@@ -323,8 +423,16 @@ class GamePainter extends CustomPainter {
     final flagTop = Offset(game.finishX, game.floorY - 64);
     canvas.drawLine(flagTop, Offset(game.finishX, game.floorY), finish);
     canvas.drawRect(Rect.fromLTWH(flagTop.dx, flagTop.dy, 24, 16), finish);
+    final ballBounds = Rect.fromCircle(center: game.ball, radius: game.radius);
     canvas.drawCircle(
-        game.ball, game.radius, Paint()..color = Colors.deepOrange);
+        game.ball,
+        game.radius,
+        Paint()
+          ..shader = const RadialGradient(
+            center: Alignment(-.35, -.45),
+            colors: [Color(0xffffcf77), Color(0xffef7627), Color(0xff9c361b)],
+            stops: [0, .56, 1],
+          ).createShader(ballBounds));
     canvas.restore();
   }
 

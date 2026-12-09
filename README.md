@@ -1,6 +1,6 @@
 ﻿# Gravity Ball
 
-Gravity Ball es un prototipo de plataformas 2D para Android hecho con Flutter y Dart. El objetivo es probar cómo se siente rodar, saltar y superar retos cortos con una bolita. Esta primera versión usa formas geométricas para validar la jugabilidad antes de trabajar en texturas y animaciones.
+Gravity Ball es un prototipo de plataformas 2D para Android hecho con Flutter y Dart. El objetivo es probar cómo se siente rodar, saltar y superar retos cortos con una bolita. El menú usa una ilustración de campo y los recorridos se dibujan con formas simples y colores de pradera.
 
 ## Qué incluye
 
