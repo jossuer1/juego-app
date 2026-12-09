@@ -30,9 +30,9 @@ void main() {
     await selectTouchControls(tester);
     await tester.tap(find.text('Niveles'));
     await tester.pumpAndSettle();
-    expect(find.byType(ListTile), findsNWidgets(3));
-    await openGame(tester, '3. Cruza las barreras');
-    expect(find.text('Cruza las barreras'), findsOneWidget);
+    expect(find.byType(ListTile), findsNWidgets(5));
+    await openGame(tester, '5. Puente de plataformas');
+    expect(find.text('Puente de plataformas'), findsOneWidget);
     expect(find.byTooltip('Izquierda'), findsOneWidget);
     expect(find.byTooltip('Derecha'), findsOneWidget);
   });
@@ -61,11 +61,14 @@ void main() {
       game.ball = game.target;
       await tester.pump(const Duration(milliseconds: 16));
     }
+    expect(find.text('Nivel completado'), findsNothing);
+    game.ball = Offset(game.finishX, floorY);
+    await tester.pump(const Duration(milliseconds: 16));
     expect(find.text('Nivel completado'), findsOneWidget);
     expect(find.text('Puntos: 30'), findsOneWidget);
     await tester.tap(find.text('Siguiente nivel'));
     await tester.pump();
-    expect(find.text('Salto preciso'), findsOneWidget);
+    expect(find.text('Cruza el hueco'), findsOneWidget);
     expect(painter(tester).game.score, 0);
   });
 

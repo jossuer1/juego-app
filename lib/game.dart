@@ -1,4 +1,4 @@
-﻿import 'dart:math' show pow, sin;
+import 'dart:math' show pow, sin;
 
 import 'package:flutter/widgets.dart';
 
@@ -7,7 +7,8 @@ enum Challenge {
   jump('Cruza el hueco', 'Toma impulso y salta antes del borde.', 1000),
   dodge('Techo bajo', 'Pasa rodando bajo el techo y salta al salir.', 1100),
   timing('Barrera móvil', 'Espera a que suba la barrera para pasar.', 1200),
-  platforms('Puente de plataformas', 'Aterriza sobre las plataformas para cruzar.', 1400);
+  platforms('Puente de plataformas',
+      'Aterriza sobre las plataformas para cruzar.', 1400);
 
   const Challenge(this.title, this.description, this.length);
   final String title;
@@ -32,8 +33,9 @@ class GravityGame {
   double get targetRadius => 12;
   double get floorY => size.height - 48;
   double get finishX => challenge.length - 48;
-  double get cameraX =>
-      (ball.dx - size.width * .4).clamp(0.0, challenge.length - size.width).toDouble();
+  double get cameraX => (ball.dx - size.width * .4)
+      .clamp(0.0, challenge.length - size.width)
+      .toDouble();
 
   Rect get _movingBarrier => Rect.fromLTWH(
       575, floorY - 55 - (sin(_elapsed * 2.4 - 1.5708) + 1) * 48, 28, 55);
@@ -89,7 +91,7 @@ class GravityGame {
 
   void _placeTarget() {
     final positions = switch (challenge) {
-      Challenge.roll => [175.0, 430.0, 690.0],
+      Challenge.roll => [175.0, 520.0, 690.0],
       Challenge.jump => [225.0, 650.0, 840.0],
       Challenge.dodge => [235.0, 475.0, 870.0],
       Challenge.timing => [280.0, 740.0, 990.0],
@@ -126,8 +128,10 @@ class GravityGame {
     if (velocity.dy >= 0) {
       for (final surface in [...ground, ...platforms]) {
         final bottom = ball.dy + radius;
-        if (x >= surface.left && x <= surface.right &&
-            bottom <= surface.top + .001 && y + radius >= surface.top) {
+        if (x >= surface.left &&
+            x <= surface.right &&
+            bottom <= surface.top + .001 &&
+            y + radius >= surface.top) {
           y = surface.top - radius;
           _grounded = true;
         }
@@ -155,4 +159,3 @@ class GravityGame {
     return 0;
   }
 }
-

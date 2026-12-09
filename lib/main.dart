@@ -246,7 +246,8 @@ class _GamePageState extends State<GamePage>
         body: SafeArea(
           child: Column(
             children: [
-              Text('Puntos: ${game.score}   ·   Vidas: ${game.lives}   ·   Objetivos: ${game.collected}/3'),
+              Text(
+                  'Puntos: ${game.score}   ·   Vidas: ${game.lives}   ·   Objetivos: ${game.collected}/3'),
               Text(game.challenge.description, textAlign: TextAlign.center),
               if (sensorError)
                 const Text('Sensor no disponible. Usa los controles táctiles.'),

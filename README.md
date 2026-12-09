@@ -5,16 +5,18 @@ Gravity Ball es un prototipo de plataformas 2D para Android hecho con Flutter y 
 ## Qué incluye
 
 - **Jugar** inicia el primer reto.
-- **Niveles** permite probar cualquiera de los tres retos desde el comienzo.
+- **Niveles** permite probar cualquiera de los cinco retos desde el comienzo.
 - **Configuración** permite elegir entre mover la bola por inclinación con el acelerómetro o usar flechas táctiles. El botón **Saltar** está disponible en ambos modos. La elección se conserva mientras la aplicación está abierta.
 
-Cada nivel tiene tres objetivos verdes que aparecen en orden. Cada objetivo vale 10 puntos y el máximo por nivel es 30. Empiezas cada intento con tres vidas. Chocar contra una barrera roja cuesta una vida y devuelve la bolita al punto de inicio. Al terminar puedes repetir el reto, avanzar si hay otro nivel o volver al menú.
+La cámara sigue a la bolita por recorridos que se extienden hacia la derecha. Cada nivel tiene tres objetivos verdes que aparecen en orden. Cada objetivo vale 10 puntos y el máximo por nivel es 30. Recoge los tres y cruza la bandera al final del recorrido. Empiezas cada intento con tres vidas. Tocar un obstáculo rojo o caer por un hueco cuesta una vida y devuelve la bolita al inicio, conservando los puntos recogidos en el intento. Al terminar puedes repetir el reto, avanzar si hay otro nivel o volver al menú.
 
 | Nivel | Reto |
 | --- | --- |
-| Primer recorrido | Recoger tres objetivos sobre el piso. |
-| Salto preciso | Alcanzar tres objetivos que están en el aire. |
-| Cruza las barreras | Recoger los objetivos mientras saltas sobre dos barreras. |
+| Primer recorrido | Saltar sobre una barrera baja. |
+| Cruza el hueco | Tomar impulso y saltar antes de que termine el piso. |
+| Techo bajo | Rodar por debajo de un techo rojo y saltar al salir. |
+| Barrera móvil | Esperar a que suba una barrera para pasar por debajo. |
+| Puente de plataformas | Encadenar saltos y aterrizajes para cruzar un hueco largo. |
 
 ## Ejecutar en Android
 
@@ -36,7 +38,7 @@ flutter test
 flutter build apk --debug
 ```
 
-La APK se genera en `build/app/outputs/flutter-apk/app-debug.apk`. Para validar el prototipo, prueba ambos modos de control, completa los tres retos y comprueba que los choques descuenten vidas.
+La APK se genera en `build/app/outputs/flutter-apk/app-debug.apk`. Para validar el prototipo, prueba ambos modos de control, completa los cinco retos y comprueba que los choques y las caídas descuenten vidas.
 
 ## Código
 

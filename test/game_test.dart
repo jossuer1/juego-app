@@ -18,4 +18,34 @@ void main() {
     expect(g.step(Offset.zero, .016), -1);
     expect(g.lives, 2);
   });
+
+  for (final challenge in Challenge.values) {
+    test('${challenge.title} se puede completar avanzando y saltando', () {
+      final game = GravityGame(challenge: challenge)
+        ..reset(const Size(320, 420))
+        ..running = true;
+      final jumpPoints = switch (challenge) {
+        Challenge.roll => [225],
+        Challenge.jump => [380],
+        Challenge.dodge => [565],
+        Challenge.timing => <int>[],
+        Challenge.platforms => [365, 615, 865],
+      };
+      var nextJump = 0;
+      for (var frame = 0; frame < 800 && game.running; frame++) {
+        if (nextJump < jumpPoints.length &&
+            game.ball.dx >= jumpPoints[nextJump]) {
+          game.jump();
+          nextJump++;
+        }
+        final waiting = challenge == Challenge.timing && frame < 100;
+        game.step(waiting ? Offset.zero : const Offset(6, 0), 1 / 60);
+      }
+      expect(game.completed, isTrue,
+          reason: '${game.ball}, ${game.score}, ${game.lives}');
+      expect(game.score, 30);
+      expect(game.lives, 3);
+      expect(game.cameraX, challenge.length - 320);
+    });
+  }
 }
