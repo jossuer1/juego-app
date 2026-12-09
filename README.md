@@ -59,7 +59,7 @@ flutter build apk --debug
 
 Flutter genera la APK en `build/app/outputs/flutter-apk/app-debug.apk`. Para instalarla, transfiere el archivo al teléfono y ábrelo allí, o ejecuta `adb install -r build/app/outputs/flutter-apk/app-debug.apk` con el teléfono conectado y la depuración USB activa.
 
-La APK compilada se puede adjuntar como archivo de la entrega en [Releases del repositorio](https://github.com/jossuer1/juego-app/releases). [Guía de GitHub Releases](https://docs.github.com/es/repositories/releasing-projects-on-github/about-releases)
+La APK de Android y el video demostrativo se compartirán en la [carpeta de entrega en Google Drive](https://drive.google.com/drive/folders/196CNLDEjTjLtrE05bFnOiJiVv_BE50c8?usp=sharing).
 
 ## Arquitectura
 
@@ -83,7 +83,7 @@ La última verificación completó 13 pruebas automatizadas. Cubren los cinco re
 
 ## Video demostrativo
 
-**Enlace al video en un dispositivo Android físico:** pendiente de agregar.
+El video del juego ejecutándose en un dispositivo Android físico se compartirá junto con la APK en la [carpeta de entrega en Google Drive](https://drive.google.com/drive/folders/196CNLDEjTjLtrE05bFnOiJiVv_BE50c8?usp=sharing).
 
 La demostración debe mostrar la selección de **Configuración → Inclinación**, el movimiento de la bolita al inclinar el teléfono a ambos lados y al menos un salto durante la partida.
 
