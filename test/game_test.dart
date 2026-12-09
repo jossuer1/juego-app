@@ -1,74 +1,105 @@
-import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_gravity_ball/game.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+GravityGame newGame(Challenge challenge) => GravityGame(challenge: challenge)
+  ..reset(const Size(750, 420))
+  ..running = true;
 
 void main() {
-  test('recoger objetivo suma diez puntos', () {
-    final g = GravityGame()..reset(const Size(320, 500));
-    g.running = true;
-    g.target = g.ball;
-    expect(g.step(Offset.zero, .016), 1);
-    expect(g.score, 10);
-  });
-  test('choque resta una vida', () {
-    final g = GravityGame(challenge: Challenge.dodge)
-      ..reset(const Size(320, 500));
-    g.running = true;
-    g.ball = g.obstacles.first.bounds.center;
-    expect(g.step(Offset.zero, .016), -1);
-    expect(g.lives, 2);
+  test('recoger la gema principal suma diez puntos', () {
+    final game = newGame(Challenge.roll);
+    game.ball = game.target;
+    expect(game.step(Offset.zero, 1 / 120), 1);
+    expect(game.score, 10);
+    expect(game.collected, 1);
   });
 
-  test('Los pinchos quitan una vida y la calavera precede la reaparición', () {
-    final game = GravityGame(challenge: Challenge.jump)
-      ..reset(const Size(320, 420))
-      ..running = true;
+  test('los pinchos quitan una vida y se reaparece en el checkpoint', () {
+    final game = newGame(Challenge.jump);
+    game.ball = Offset(game.checkpoints.first, game.floorY - game.radius);
+    game.step(Offset.zero, 1 / 120);
     final pit = game.pits.first;
     game.ball = Offset(pit.center.dx, game.spikeTipY - game.radius - 1);
     game.velocity = const Offset(0, 200);
     expect(game.step(Offset.zero, .016), -1);
     expect(game.lives, 2);
     expect(game.showingDeath, isTrue);
-    expect(game.deathPosition.dx, pit.center.dx);
-    expect(game.step(const Offset(6, 0), .3), 0);
-    expect(game.ball.dx, 40);
-    expect(game.step(Offset.zero, .4), 0);
-    expect(game.showingDeath, isFalse);
-    expect(game.lives, 2);
+    game.step(Offset.zero, .8);
+    expect(game.ball.dx, game.checkpoints.first);
+    expect(game.invulnerable, greaterThan(0));
+  });
+
+  test('la bola puede saltar un instante después del borde', () {
+    final game = newGame(Challenge.jump);
+    game.ball = Offset(game.pits.first.left - 1, game.floorY - game.radius);
+    game.velocity = const Offset(280, 0);
+    game.step(const Offset(6, 0), 1 / 120);
+    expect(game.grounded, isFalse);
+    game.jump();
+    expect(game.velocity.dy, -420);
+  });
+
+  test('el salto solicitado antes de caer se ejecuta al aterrizar', () {
+    final game = newGame(Challenge.roll);
+    game.ball -= const Offset(0, 55);
+    game.step(Offset.zero, 1 / 120);
+    for (var i = 0; i < 28; i++) {
+      game.step(Offset.zero, 1 / 120);
+    }
+    game.jump();
+    for (var i = 0; i < 15 && !game.jumped; i++) {
+      game.step(Offset.zero, 1 / 120);
+    }
+    expect(game.jumped, isTrue);
+    expect(game.velocity.dy, lessThan(0));
   });
 
   for (final challenge in Challenge.values) {
-    test('${challenge.title} se puede completar avanzando y saltando', () {
-      final game = GravityGame(challenge: challenge)
-        ..reset(const Size(320, 420))
-        ..running = true;
+    test('${challenge.title} se puede completar con movimiento y saltos', () {
+      final game = newGame(challenge);
       final jumpPoints = <double>[];
       var start = 0.0;
       for (final section in challenge.sections) {
         final offsets = switch (section) {
-          Challenge.roll => [225],
-          Challenge.jump => [255],
-          Challenge.dodge => [370],
-          Challenge.timing => <int>[],
-          Challenge.platforms => [130, 405, 670],
+          TerrainSection.meadow => [220],
+          TerrainSection.rise => [505],
+          TerrainSection.log => [200],
+          TerrainSection.pit => [255],
+          TerrainSection.crystal => [367],
+          TerrainSection.gate => <int>[],
+          TerrainSection.bridge ||
+          TerrainSection.crumble ||
+          TerrainSection.lift ||
+          TerrainSection.ferry ||
+          TerrainSection.lava => [133, 417, 670],
         };
         jumpPoints.addAll(offsets.map((offset) => start + offset));
-        start += section.sectionLength;
+        start += section.length;
       }
       var nextJump = 0;
-      for (var frame = 0; frame < 1100 && game.running; frame++) {
+      for (var frame = 0; frame < 12000 && game.running; frame++) {
         if (nextJump < jumpPoints.length &&
-            game.ball.dx >= jumpPoints[nextJump]) {
+            game.ball.dx >= jumpPoints[nextJump] &&
+            game.grounded) {
           game.jump();
           nextJump++;
         }
-        game.step(const Offset(6, 0), 1 / 60);
+        if (game.step(const Offset(6, 0), 1 / 120) == -1) {
+          fail(
+            'Colisión en ${game.deathPosition} a ${game.elapsed}s; salto siguiente $nextJump',
+          );
+        }
       }
-      expect(game.completed, isTrue,
-          reason: '${game.ball}, ${game.score}, ${game.lives}');
-      expect(game.score, 30);
-      expect(game.lives, 3);
-      expect(game.cameraX, challenge.length - 320);
+      expect(
+        game.completed,
+        isTrue,
+        reason:
+            '${game.ball}; gemas ${game.collected}; tiempo ${game.elapsed}s',
+      );
+      expect(game.collected, 3);
+      expect(game.score, greaterThanOrEqualTo(30));
+      expect(game.elapsed, inInclusiveRange(45, 120));
     });
   }
 }

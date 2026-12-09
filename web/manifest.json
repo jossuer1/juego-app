@@ -1,12 +1,11 @@
 {
-    "name": "flutter_gravity_ball",
-    "short_name": "flutter_gravity_ball",
+    "name": "Gravity Ball",
+    "short_name": "Gravity Ball",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#163B3A",
+    "theme_color": "#163B3A",
+    "description": "Un juego de plataformas 2D con cinco mundos.",
     "prefer_related_applications": false,
     "icons": [
         {
