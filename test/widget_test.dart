@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_gravity_ball/main.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -30,8 +31,9 @@ void main() {
     await selectTouchControls(tester);
     await tester.tap(find.text('Niveles'));
     await tester.pumpAndSettle();
-    expect(find.byType(ListTile), findsNWidgets(5));
-    await openGame(tester, '5. Puente de plataformas');
+    expect(find.byType(FilledButton), findsNWidgets(5));
+    expect(find.byType(Image), findsOneWidget);
+    await openGame(tester, 'Puente de plataformas');
     expect(find.text('Puente de plataformas'), findsOneWidget);
     expect(find.byTooltip('Izquierda'), findsOneWidget);
     expect(find.byTooltip('Derecha'), findsOneWidget);
@@ -85,5 +87,48 @@ void main() {
     await tester.pump();
     expect(painter(tester).game, same(game));
     expect(game.running, isTrue);
+  });
+
+  testWidgets('El HUD muestra el progreso al cambiar los controles en el nivel',
+      (tester) async {
+    final messenger = tester.binding.defaultBinaryMessenger;
+    for (final channel in ['method', 'accelerometer']) {
+      messenger.setMockMethodCallHandler(
+        MethodChannel('dev.fluttercommunity.plus/sensors/$channel'),
+        (_) async => null,
+      );
+    }
+    await tester.pumpWidget(const GravityApp());
+    await selectTouchControls(tester);
+    await openGame(tester, 'Jugar');
+    final game = painter(tester).game;
+    game.ball = game.target;
+    game.lives = 2;
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(find.text('10'), findsOneWidget);
+    expect(find.text('1/3'), findsOneWidget);
+    expect(find.byIcon(Icons.favorite_rounded), findsNWidgets(2));
+    expect(find.byIcon(Icons.favorite_border_rounded), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Configuración'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Inclinación'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byTooltip('Izquierda'), findsNothing);
+    expect(painter(tester).game, same(game));
+    expect(game.score, 10);
+    expect(game.lives, 2);
+    expect(game.collected, 1);
+
+    await tester.tap(find.byTooltip('Configuración'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Controles táctiles'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byTooltip('Izquierda'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 }
